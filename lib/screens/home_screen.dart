@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 import 'package:google_fonts/google_fonts.dart';
 import '../providers/auth_provider.dart';
@@ -68,6 +69,22 @@ class _HomeScreenState extends State<HomeScreen> {
       Navigator.of(
         context,
       ).pushReplacement(MaterialPageRoute(builder: (_) => const LoginScreen()));
+    }
+  }
+
+  Future<void> _handleUrlTap(String url) async {
+    final uri = Uri.parse(url);
+    if (await canLaunchUrl(uri)) {
+      await launchUrl(uri, mode: LaunchMode.externalApplication);
+    } else {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Could not launch $url'),
+            backgroundColor: AppColors.error,
+          ),
+        );
+      }
     }
   }
 
@@ -298,7 +315,7 @@ class _HomeScreenState extends State<HomeScreen> {
                                                   width: AppSpacing.sm,
                                                 ),
                                                 Expanded(
-                                                  child: Text(
+                                                  child: SelectableText(
                                                     urlProvider.errorMessage!,
                                                     style: const TextStyle(
                                                       color: AppColors.error,
@@ -443,7 +460,10 @@ class _HomeScreenState extends State<HomeScreen> {
 
                                 return Column(
                                   children: urlProvider.urls.map((url) {
-                                    return UrlCard(url: url);
+                                    return UrlCard(
+                                      url: url,
+                                      onTap: () => _handleUrlTap(url.shortUrl),
+                                    );
                                   }).toList(),
                                 );
                               },

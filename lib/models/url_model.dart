@@ -39,5 +39,5 @@ class UrlModel {
     };
   }
 
-  String get shortUrl => 'http://127.0.0.1:8000/l/$shortCode';
+  String get shortUrl => 'http://127.0.0.1:8000/$shortCode';
 }
